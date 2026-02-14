@@ -1,0 +1,31 @@
+version: "3.8"
+
+services:
+  dns:
+    image: internetsystemsconsortium/bind9:9.18
+    container_name: dns-bind9
+    ports:
+      - "53:53/udp"
+      - "53:53/tcp"
+    volumes:
+      - ./bind:/etc/bind
+    networks:
+      dnsnet:
+        ipv4_address: 172.20.0.2
+    restart: unless-stopped
+
+  web:
+    image: nginx:alpine
+    container_name: web-demo
+    networks:
+      dnsnet:
+        ipv4_address: 172.20.0.10
+    restart: unless-stopped
+
+networks:
+  dnsnet:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.20.0.0/24
+
